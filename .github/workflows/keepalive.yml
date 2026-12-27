@@ -1,0 +1,23 @@
+# 每兩天讀一次資料庫，減少免費的 Supabase 專案因為沒人用而被暫停的機會
+name: keepalive
+on:
+  schedule:
+    - cron: "17 3 */2 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node -e '
+          global.window = {}; require("./config.js");
+          const { url, key } = window.SPLITBOOK;
+          if (!url) { console.log("還沒填 config.js"); process.exit(0); }
+          fetch(url.replace(/\/+$/, "") + "/rest/v1/rpc/splitbook_sync", {
+            method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
+            body: JSON.stringify({ p_book: "keepalive-keepalive-keepalive" })
+          }).then(async r => { console.log(r.status, await r.text()); if (!r.ok) process.exit(1); });
+          '

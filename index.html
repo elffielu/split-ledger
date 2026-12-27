@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>多幣別分帳本</title>
+<style>[hidden]{display:none!important}
+:root{color-scheme:light;--bg:#e7f4fd;--ink:#2b3852;--card:#fff;--line:#cfe3f1;--mute:#5f6e87;--pink:#ffdfe9;--pinkd:#c23f6b;--yel:#fff3c6;--sky:#bfe3fa;--field:#f4f9fd;--pos:#237a55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 100px}
+h1{font-size:28px;margin:0;line-height:1.2}h2{font-size:18px;margin:0;line-height:1.35}
+.num{font-variant-numeric:tabular-nums}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;margin-bottom:14px}
+.status{font-size:13px;color:var(--mute)}
+.books{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.books select{flex:1 1 200px;max-width:340px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.side,.main{display:grid;gap:16px;align-content:start}
+@media(min-width:940px){.layout{grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:22px}.side{order:2}.main{order:1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.slip{background:var(--pink);border-color:transparent}.yel{background:var(--yel);border-color:transparent}
+.tx{margin-top:12px;padding-top:12px;border-top:1px solid #f3bccd}.tx:first-child{border:0;padding-top:0}
+.tx b{display:block;font-size:34px;line-height:1.15;overflow-wrap:anywhere}
+.warn{background:var(--yel);border-radius:12px;padding:8px 12px;font-size:14px;margin-top:12px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--pinkd)}button:disabled{opacity:.4;cursor:default}
+.pri{background:var(--pinkd);border-color:var(--pinkd);color:#fff;font-weight:700}
+.del{color:var(--pinkd)}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:6px 10px;width:100%}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:0}
+:focus-visible{outline:3px solid var(--pinkd);outline-offset:2px}
+.person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.person small{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.person small.pos{color:var(--pos)}.person small.neg{color:var(--pinkd)}
+.list{padding:0;overflow:hidden}
+.month{padding:10px 16px 6px;font-size:13px;color:var(--mute);font-weight:700;background:var(--field)}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:66px;padding:10px 16px;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left}
+.item:hover{background:var(--field)}
+.day{width:44px;height:44px;border-radius:12px;background:var(--sky);display:grid;place-items:center;font-weight:700}
+.item strong{font-weight:600;display:block;overflow-wrap:anywhere}.meta{font-size:13px;color:var(--mute);display:block}
+.amt{text-align:right;font-weight:700;white-space:nowrap}.amt small{display:block;font-weight:400;font-size:13px;color:var(--mute)}.amt small.miss{color:var(--pinkd);font-weight:700}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;background:var(--pink);color:var(--pinkd)}
+.empty{padding:34px 16px;text-align:center;color:var(--mute);margin:0}
+.add{width:100%;min-height:56px;border:2px dashed #a9cfe8;background:transparent;color:var(--pinkd);font-weight:700}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(540px,100%);border-radius:20px;max-height:94dvh;overflow:auto}
+dialog::backdrop{background:#2b385288}
+@media(max-width:639px){dialog{margin:auto 0 0;max-width:none;width:100%;border-radius:20px 20px 0 0}}
+.sheet{padding:18px;display:grid;gap:14px}
+.f>span,.lab{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:5px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border-radius:999px;background:var(--field)}.opt[aria-pressed=true]{background:var(--sky);border-color:#7dbde3;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.rate{display:grid;grid-template-columns:auto minmax(90px,1fr) auto auto;gap:8px;align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:8px}a{color:#1c5f94}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{flex:1}
+.err{color:var(--pinkd);font-size:14px;margin:0;font-weight:600}.err:empty{display:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+@media print{.books button,.add,dialog,.side .card:not(.slip){display:none}}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa9bd;margin-right:6px}.ok .dot{background:#3fa877}.busy .dot{background:#dca72c}.bad .dot{background:var(--pinkd)}
+.share{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.share p{margin:0;font-size:14px;flex:1 1 260px}
+.rate.auto{grid-template-columns:minmax(0,1fr) auto}.big{font-size:18px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>多幣別分帳本</h1><span id="status" class="status" role="status"><i class="dot"></i><span></span></span></div>
+  <div class="books">
+    <select id="bookSel" aria-label="選擇帳本"></select>
+    <button id="bookNew">＋ 新帳本</button><button id="bookEdit">改名 / 移除</button><button id="backup">備份 / 匯出</button>
+  </div>
+  <div class="share"><p id="shareTxt"></p><button id="shareBtn"></button></div>
+  <div class="layout">
+    <aside class="side">
+      <section class="card slip"><div class="bar"><h2>誰該給誰</h2><button id="markDone">標記為已結清</button></div><div id="txs" aria-live="polite"></div></section>
+      <section class="card yel"><label class="f"><span>結算幣別</span><select id="base"></select></label><p class="note">每一筆外幣都用花錢當天的匯率換算，再加總算誰欠誰。</p></section>
+      <section class="card"><h2>分帳人</h2><div id="people"></div><button id="addPerson" style="margin-top:10px">＋ 加一個人</button><p class="err" id="pErr" role="alert"></p><p class="note">直接改名字就會儲存。這裡只算還沒結清的帳。</p></section>
+    </aside>
+    <main class="main">
+      <div class="bar"><h2>帳目明細 <span id="count" class="status"></span></h2></div>
+      <button id="add" class="add">＋ 記一筆</button>
+      <div id="list" class="card list"></div>
+      <p class="note">朋友還你錢也記一筆：付款人選朋友，分攤人只選你自己。</p>
+    </main>
+  </div>
+</div>
+
+<dialog id="ed" aria-labelledby="edT"><form class="sheet" id="edF" novalidate>
+  <h2 id="edT">記一筆</h2>
+  <div class="two"><label class="f"><span>金額</span><input id="fAmt" class="num" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <label class="f"><span>幣別</span><select id="fCur"></select></label></div>
+  <div class="two"><label class="f"><span>項目</span><input id="fDesc" autocomplete="off" maxlength="200" placeholder="例如：晚餐"></label>
+  <label class="f"><span>花錢日期</span><input id="fDate" type="date"></label></div>
+  <div id="rateBox"><span class="lab">當天匯率</span>
+    <div class="rate auto" id="rAuto"><span id="rTxt" class="num" role="status"></span><button type="button" id="toMan">自己填</button></div>
+    <div class="rate" id="rMan"><span id="rL"></span><input id="fRate" class="num" inputmode="decimal" autocomplete="off" aria-label="當天匯率"><span id="rR"></span><button type="button" id="toAuto">自動</button></div>
+    <div class="links"><a id="lXe" target="_blank" rel="noopener">XE 匯率</a><a href="https://www.boc.cn/sourcedb/whpj/" target="_blank" rel="noopener">中國銀行外匯牌價</a><a href="https://rate.bot.com.tw/xrt?Lang=zh-TW" target="_blank" rel="noopener">臺灣銀行牌告匯率</a></div></div>
+  <div><span class="lab">誰付的</span><div class="opts" id="fPay"></div></div>
+  <div><span class="lab">誰分攤（平分）</span><div class="opts" id="fSplit"></div><p class="note num" id="fShare" style="margin-top:6px"></p></div>
+  <p class="err" id="fErr" role="alert"></p>
+  <div class="acts"><button type="button" class="del" id="fDel">刪除</button><button type="button" id="fDone"></button><span class="sp"></span><button type="button" data-close>取消</button><button class="pri">儲存</button></div>
+</form></dialog>
+
+<dialog id="bk" aria-labelledby="bkT"><form class="sheet" id="bkF" novalidate>
+  <h2 id="bkT"></h2><label class="f"><span>帳本名稱</span><input id="bName" maxlength="60" placeholder="例如：首爾 3 月" autocomplete="off"></label>
+  <label class="chk" id="bKeepL"><input type="checkbox" id="bKeep" checked><span>沿用目前帳本的分帳人</span></label>
+  <p class="note" id="bDelN" style="margin:0"></p>
+  <div class="acts"><button type="button" class="del" id="bDel"></button><span class="sp"></span><button type="button" data-close>取消</button><button class="pri">確定</button></div>
+</form></dialog>
+
+<dialog id="sh" aria-labelledby="shT"><div class="sheet">
+  <h2 id="shT">邀請分帳人</h2><p style="margin:0">把這個連結傳給分帳人，打開就能一起記帳，不用註冊。</p>
+  <input id="shUrl" readonly aria-label="邀請連結"><p class="note" style="margin:0">拿到連結的人都能看，也能修改和刪除帳目，請不要貼在公開的地方。換手機時，也用這個連結打開同一本帳。</p>
+  <p id="shMsg" class="status" role="status"></p><div class="acts"><span class="sp"></span><button data-close>關閉</button><button id="shCopy" class="pri">複製連結</button></div>
+</div></dialog>
+
+<dialog id="bu" aria-labelledby="buT"><div class="sheet">
+  <h2 id="buT">備份 / 匯出</h2>
+  <div class="acts"><button id="dl" class="pri">下載備份（所有帳本）</button><button id="csv">匯出這本帳（Excel 可開）</button></div>
+  <label class="f"><span>匯入備份檔</span><input id="imp" type="file" accept=".json,application/json"></label>
+  <p class="note" style="margin:0">匯入會加成新帳本，不會蓋掉現有的。之前簡體離線版下載的備份也可以匯入。</p><p id="buMsg" class="status" role="status"></p>
+  <div class="acts"><span class="sp"></span><button data-close>關閉</button></div>
+</div></dialog>
+
+<script src="config.js"></script>
+<script>
+(()=>{'use strict';
+const C={TWD:['新臺幣','NT$',0],CNY:['人民幣','¥',2],JPY:['日圓','JP¥',0],KRW:['韓元','₩',0],SGD:['新加坡元','S$',2],EUR:['歐元','€',2],GBP:['英鎊','£',2]};
+const CS=Object.keys(C),KEY='splitbook-cloud-v1',FKEY='splitbook-fx-v1',$=i=>document.getElementById(i);
+const code=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789-_ABCDEFG',b=crypto.getRandomValues(new Uint8Array(n));return Array.from(b,x=>a[x&63]).join('')},uid=()=>code(10);
+const cfg=window.SPLITBOOK||{},API=String(cfg.url||'').trim().replace(/\/+$/,''),AK=String(cfg.key||'').trim(),CLOUD=/^https?:\/\//.test(API)&&!!AK&&!AK.startsWith('sb_secret_');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const shift=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const num=v=>{const s=String(v).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，\s]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const fmt=(v,c)=>C[c][1]+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:C[c][2],maximumFractionDigits:C[c][2]});
+const sig=v=>String(+(+v).toPrecision(5)),md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
+const G=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+
+/* ---- data: a book is rows {meta, p:<id>, i:<id>}; each row syncs on its own ---- */
+const mk=(name,people,base)=>{const b={id:uid(),cloud:'',since:0,dirty:{},rows:{}};b.rows.meta={name,base:base||'TWD'};(people||['','']).forEach((n,k)=>b.rows['p:'+uid()]={name:n,o:Date.now()+k});return b};
+let S=G(KEY,null),D=null,FX=G(FKEY,{});if(!S||!Array.isArray(S.books)||!S.books.length){const b=mk('我的帳本');S={cur:b.id,books:[b]}}
+const B=()=>S.books.find(b=>b.id===S.cur)||S.books[0];
+const okI=v=>v&&C[v.cur]&&+v.amt>0&&Array.isArray(v.split)&&v.split.length&&typeof v.payer==='string';
+const meta=(b=B())=>{const m=b.rows.meta||{};return {name:String(m.name||'帳本'),base:C[m.base]?m.base:'TWD'}},base=()=>meta().base;
+const ppl=(b=B())=>Object.entries(b.rows).filter(([k,v])=>k[0]==='p'&&v).map(([k,v])=>({id:k.slice(2),name:String(v.name||''),o:+v.o||0})).sort((x,y)=>x.o-y.o||(x.id<y.id?-1:1));
+const items=(b=B())=>Object.entries(b.rows).filter(([k,v])=>k[0]==='i'&&okI(v)).map(([k,v])=>({...v,id:k.slice(2),date:isD(v.date)?v.date:'',desc:String(v.desc||'')}));
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+function put(k,v,b=B()){if(v===null&&!b.cloud)delete b.rows[k];else b.rows[k]=v;if(b.cloud)b.dirty[k]=(b.dirty[k]||0)+1;if(!store())say('bad','這個瀏覽器無法儲存，離開前請下載備份');else if(b.cloud)kick();else say('ok','已存在這台裝置')}
+const say=(c,t)=>{$('status').className='status '+c;$('status').lastElementChild.textContent=t};
+const nm=id=>{const l=ppl(),i=l.findIndex(p=>p.id===id);return i<0?'已移除的人':l[i].name.trim()||'成員 '+(i+1)};
+
+/* ---- daily rates: everything is per 1 EUR ---- */
+const SRC=[d=>`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d.split('-').map(Number).join('.')}/v1/currencies/eur.min.json`,d=>`https://registry.npmmirror.com/@fawazahmed0/currency-api/${d.split('-').map(Number).join('.')}/files/v1/currencies/eur.min.json`,d=>`https://${d}.currency-api.pages.dev/v1/currencies/eur.min.json`];
+const FIRST='2024-03-02',tried={},busy={};
+async function grab(d){for(const f of SRC){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000),r=await fetch(f(d),{signal:c.signal,referrerPolicy:'no-referrer'}).finally(()=>clearTimeout(t));if(!r.ok)continue;const e=(await r.json()).eur,o={d};let ok=true;for(const k of CS){o[k]=k==='EUR'?1:+e[k.toLowerCase()];if(!(o[k]>0))ok=false}if(ok)return o}catch(e){}}return null}
+/* the exact day, or (today/yesterday, not published yet) the latest day before it */
+function rate(d){if(!isD(d)||d<FIRST||d>day(1))return Promise.resolve(null);if(FX[d]&&FX[d].d===d)return Promise.resolve(FX[d]);if(busy[d])return busy[d];if(tried[d]&&Date.now()-tried[d]<6e4)return Promise.resolve(FX[d]||null);
+  return busy[d]=(async()=>{let o=null;const back=d>=day(-2)?3:1;for(let i=0;i<=back&&!o;i++)o=await grab(shift(d,-i));tried[d]=Date.now();delete busy[d];if(o){FX[d]=o;try{localStorage.setItem(FKEY,JSON.stringify(FX))}catch(e){}}return o})()}
+const fxOf=i=>{const a=FX[i.date],b=i.fx;return a&&(!b||a.d===i.date||a.d>b.d)?a:b&&b.TWD>0?b:null};
+/* value of an item in currency t */
+function val(i,t=base()){if(i.cur===t)return +i.amt;const f=fxOf(i);if(i.man&&+i.man.r>0){const v=i.amt*i.man.r;return i.man.to===t?v:f&&C[i.man.to]?v*f[t]/f[i.man.to]:null}return f?i.amt*f[t]/f[i.cur]:null}
+async function fillFx(){const need=new Set();for(const b of S.books)for(const i of items(b))if((!i.fx||i.fx.d!==i.date)&&isD(i.date))need.add(i.date);if(!need.size)return;let ch=false;
+  for(const d of [...need].sort().reverse()){const o=await rate(d);if(!o)continue;for(const b of S.books)for(const i of items(b))if(i.date===d&&(!i.fx||i.fx.d<o.d)){const v={...b.rows['i:'+i.id],fx:o};put('i:'+i.id,v,b);ch=true}}
+  if(ch){list();sum()}}
+
+/* ---- sums ---- */
+const open=()=>items().filter(i=>!i.done);
+function net(){const n={};ppl().forEach(p=>n[p.id]=0);for(const i of open()){const v=val(i);if(v==null)continue;n[i.payer]=(n[i.payer]||0)+v;i.split.forEach(p=>n[p]=(n[p]||0)-v/i.split.length)}return n}
+function settle(n){const e=.5*10**-C[base()][2],a=[],d=[];for(const k in n)n[k]>=e?a.push([k,n[k]]):n[k]<=-e&&d.push([k,-n[k]]);const s=(x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1);a.sort(s);d.sort(s);const o=[];let i=0,j=0;
+  while(i<d.length&&j<a.length){const m=Math.min(d[i][1],a[j][1]);if(m>=e)o.push([d[i][0],a[j][0],m]);d[i][1]-=m;a[j][1]-=m;if(d[i][1]<e)i++;if(a[j][1]<e)j++}return o}
+
+/* ---- drawing ---- */
+function people(){const l=ppl();$('people').innerHTML=l.map((p,k)=>`<div class="person" data-id="${esc(p.id)}"><input value="${esc(p.name)}" placeholder="成員 ${k+1} 的名字" aria-label="成員 ${k+1} 的名字" maxlength="30"><button class="del" aria-label="移除 ${esc(nm(p.id))}" ${l.length<3?'disabled':''}>移除</button><small data-n="${esc(p.id)}"></small></div>`).join('');bal()}
+function bal(n=net()){document.querySelectorAll('[data-n]').forEach(e=>{const v=n[e.dataset.n]||0,z=Math.abs(v)<.5*10**-C[base()][2];e.className='num '+(z?'':v>0?'pos':'neg');e.textContent=z?'目前不欠也不被欠':(v>0?'別人欠他 ':'他欠別人 ')+fmt(v,base())})}
+function sum(){const t=settle(net()),op=open(),miss=op.filter(i=>val(i)==null).length;
+  $('txs').innerHTML=(t.length?t.map(x=>`<div class="tx">${esc(nm(x[0]))} 給 ${esc(nm(x[1]))}<b class="num">${fmt(x[2],base())}</b></div>`).join(''):`<div class="tx"><b style="font-size:24px">${!items().length?'還沒有帳目':!op.length?'已結清':'目前互不相欠'}</b></div>`)+(miss?`<div class="warn">有 ${miss} 筆還沒有匯率，沒有算進來。連上網路會自動補，也可以點進去自己填。</div>`:'');
+  $('markDone').disabled=!op.length||miss>0;bal()}
+function rTxt(i,t=base()){const one=val({...i,amt:1},t);if(one==null)return '';const f=fxOf(i),s=one>=.01?`1 ${i.cur} = ${sig(one)} ${t}`:`1 ${t} = ${sig(1/one)} ${i.cur}`;return s+(i.man?'（自己填的）':f&&f.d!==i.date?`（先用 ${md(f.d)} 的）`:'')}
+function list(){const N=ppl().length,s=items().sort((x,y)=>y.date.localeCompare(x.date)||(+y.at||0)-(+x.at||0));let h='',m=null;$('count').textContent=s.length?s.length+' 筆':'';
+  for(const i of s){const k=i.date.slice(0,7);if(k!==m){m=k;h+=`<div class="month">${k?k.replace('-',' 年 ')+' 月':'沒填日期'}</div>`}
+    const v=val(i),sp=i.split.length===N&&N>1?'全部人平分':i.split.length===1?nm(i.split[0])+' 負擔':i.split.map(nm).join('、')+' 平分';
+    h+=`<button class="item" data-id="${esc(i.id)}"><span class="day num">${i.date?+i.date.slice(8):'?'}</span><span><strong>${esc(i.desc||'沒寫項目')}</strong><span class="meta">${i.done?'<span class="tag">已結清</span>':''}${esc(nm(i.payer))} 付，${esc(sp)}</span>${i.cur!==base()&&v!=null?`<span class="meta num">${rTxt(i)}</span>`:''}</span><span class="amt num">${fmt(i.amt,i.cur)}${i.cur!==base()?v==null?'<small class="miss">還沒有匯率</small>':`<small>${fmt(v,base())}</small>`:''}</span></button>`}
+  $('list').innerHTML=h||'<p class="empty">先在「分帳人」填好名字，再按「記一筆」。</p>'}
+const copt=c=>CS.map(k=>`<option value="${k}" ${k===c?'selected':''}>${C[k][0]} ${k}</option>`).join('');
+function books(){$('bookSel').innerHTML=S.books.map(b=>`<option value="${esc(b.id)}" ${b.id===B().id?'selected':''}>${esc(meta(b).name)}${b.cloud?'（共用）':''}</option>`).join('');$('base').innerHTML=copt(base());
+  const c=B().cloud;$('shareTxt').textContent=c?'這本帳是共用的，有連結的人記帳後，大約 10 秒內會出現在你這裡。':CLOUD?'這本帳目前只在你的裝置。開啟共用後，分帳人可以在自己的手機一起記。':'目前是單機模式，資料只存在這台裝置。填好 config.js 就能多人共用。';$('shareBtn').hidden=!CLOUD&&!c;$('shareBtn').textContent=c?'邀請分帳人':'開啟共用'}
+function all(){books();people();list();sum()}
+/* remote changes: never redraw a name field someone is typing in */
+function soft(){books();if($('people').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')bal();else people();list();sum()}
+const upd=()=>{list();sum()};
+
+/* ---- cloud ---- */
+let T=null,flying=false,again=false;
+async function rpc(b,ch,create){const r=await fetch(API+'/rest/v1/rpc/splitbook_sync',{method:'POST',headers:{apikey:AK,'Content-Type':'application/json',...(AK.startsWith('eyJ')?{Authorization:'Bearer '+AK}:{})},body:JSON.stringify({p_book:b.cloud,p_since:b.since,p_changes:ch,p_create:!!create})});if(!r.ok)throw new Error(r.status);return r.json()}
+function kick(ms=400){clearTimeout(T);T=setTimeout(sync,ms)}
+async function sync(){clearTimeout(T);const b=B();if(!b.cloud||!CLOUD){if(!b.cloud)return;say('bad','還沒填 config.js，連不上雲端');return}
+  if(flying){again=true;return}flying=true;let ok=true,more=false;const n=Object.keys(b.dirty).length;if(n)say('busy','同步中');
+  try{const sent=Object.entries(b.dirty).slice(0,200),res=await rpc(b,sent.map(([k])=>({k,v:b.rows[k]??null})),b.fresh);
+    if(res.missing){say('bad','雲端找不到這本帳，請確認邀請連結');ok=false}
+    else{b.fresh=false;for(const [k,c] of sent)if(b.dirty[k]===c)delete b.dirty[k];let ch=false;
+      for(const {k,v} of res.rows)if(!b.dirty[k]&&JSON.stringify(b.rows[k]??null)!==JSON.stringify(v)){if(v===null)delete b.rows[k];else b.rows[k]=v;ch=true}
+      b.since=res.rev;store();more=Object.keys(b.dirty).length>0;if(ch&&b===B()){soft();fillFx()}if(b===B())say('ok',more?'同步中':'已同步')}
+  }catch(e){ok=false;const w=Object.keys(b.dirty).length;say('bad',(navigator.onLine===false?'沒有網路':'連不上雲端')+(w?`，有 ${w} 項改動等著上傳`:'，先顯示上次的資料'))}
+  flying=false;if(again||more){again=false;kick(200)}else if(!document.hidden)kick(ok?8000:15000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){kick(0);fillFx()}});addEventListener('online',()=>{for(const k in tried)delete tried[k];kick(0);fillFx()});
+const link=()=>location.href.split('#')[0]+'#b='+B().cloud;
+$('shareBtn').onclick=()=>{const b=B();if(!b.cloud){b.cloud=code(28);b.fresh=true;b.since=0;for(const k in b.rows)b.dirty[k]=1;store();books();kick(0)}$('shUrl').value=link();$('shMsg').textContent=location.protocol==='file:'?'你現在是直接打開檔案，這個連結別人打不開。請先放上 GitHub Pages 再邀請。':'';$('sh').showModal()};
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('shUrl').value);$('shMsg').textContent='已複製。'}catch(e){$('shUrl').select();$('shMsg').textContent='請手動複製，已經幫你選好了。'}};
+function join(){const m=location.hash.match(/^#b=([A-Za-z0-9_-]{22,64})$/);if(!m)return;let b=S.books.find(x=>x.cloud===m[1]);if(!b){b={id:uid(),cloud:m[1],since:0,dirty:{},rows:{meta:{name:'載入中',base:'TWD'}}};
+    const o=S.books[0];if(S.books.length===1&&!o.cloud&&!items(o).length&&!ppl(o).some(p=>p.name))S.books=[];S.books.push(b)}S.cur=b.id;history.replaceState(null,'',location.href.split('#')[0]);store();all();kick(0)}
+addEventListener('hashchange',join);
+
+/* ---- people ---- */
+$('people').addEventListener('input',e=>{const id=e.target.closest('.person').dataset.id;put('p:'+id,{...B().rows['p:'+id],name:e.target.value});$('pErr').textContent='';upd()});
+$('people').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const id=x.closest('.person').dataset.id;
+  if(items().some(i=>i.payer===id||i.split.includes(id))){$('pErr').textContent=`${nm(id)} 還有帳目，先改掉或刪掉那些帳再移除。`;return}put('p:'+id,null);$('pErr').textContent='';people();upd()});
+$('addPerson').onclick=()=>{put('p:'+uid(),{name:'',o:Date.now()});people();upd();const a=$('people').querySelectorAll('input');a[a.length-1].focus()};
+$('base').onchange=e=>{put('meta',{...B().rows.meta,base:e.target.value});all();fillFx()};
+
+/* ---- entry ---- */
+const opt=sel=>ppl().map(p=>`<button type="button" class="opt" data-v="${esc(p.id)}" aria-pressed="${sel(p.id)}">${esc(nm(p.id))}</button>`).join('');
+const cur=()=>({...D,amt:num($('fAmt').value)||0,man:D.isMan?(num($('fRate').value)>0?{r:D.inv?1/num($('fRate').value):num($('fRate').value),to:base()}:null):null,fx:D.fx&&D.fx.d<=D.date&&D.date===D.date0?D.fx:null});
+function paint(){$('fPay').innerHTML=opt(v=>v===D.payer);$('fSplit').innerHTML=opt(v=>D.split.includes(v));const t=base(),x=D.cur!==t;$('rateBox').hidden=!x;if(x){
+    $('rAuto').hidden=D.isMan;$('rMan').hidden=!D.isMan;$('rL').textContent='1 '+(D.inv?t:D.cur)+' =';$('rR').textContent=D.inv?D.cur:t;
+    $('lXe').href=D.date&&D.date<day()?`https://www.xe.com/zh-HK/currencytables/?from=${D.cur}&date=${D.date}`:`https://www.xe.com/zh-HK/currencyconverter/convert/?Amount=1&From=${D.cur}&To=${t}`;
+    if(!D.isMan){const s=rTxt({...cur(),man:null});$('rTxt').innerHTML=s?`<span class="big">${esc(s)}</span>`:!D.date?'請先選花錢日期。':D.date<FIRST?'這一天太早，沒有自動匯率，請自己填。':D.date>day(1)?'日期還沒到，先存起來，之後會自動補。':busy[D.date]?'正在查這一天的匯率…':'現在查不到。可以先存，連上網路會自動補。'}}
+  calc()}
+function calc(){const i=cur(),n=D.split.length,t=base();let s='';if(i.amt>0&&n){s='每人 '+fmt(i.amt/n,D.cur);if(D.cur!==t){const v=D.isMan&&!i.man?null:val(i);if(v!=null)s+='，約 '+fmt(v/n,t)}}$('fShare').textContent=s}
+function look(){const d=D.date,x=D;if(D.cur===base()||!d)return;const p=rate(d);paint();p.then(()=>{if(D===x&&D.date===d&&$('ed').open)paint()})}
+function edit(id){const i=id&&items().find(x=>x.id===id),l=items().sort((a,b)=>(+a.at||0)-(+b.at||0)).pop(),P=ppl();
+  D=i?{...i,split:[...i.split],date0:i.date}:{id:null,date:day(),cur:l?l.cur:base(),payer:l&&P.some(p=>p.id===l.payer)?l.payer:P[0]&&P[0].id,split:P.map(p=>p.id)};
+  D.isMan=!!(i&&i.man);D.inv=false;$('fRate').value='';if(D.isMan){const one=val({...i,amt:1});if(one!=null){D.inv=one<.01;$('fRate').value=sig(D.inv?1/one:one)}D.keep=$('fRate').value}
+  $('edT').textContent=i?'修改這筆帳':'記一筆';$('fAmt').value=i?i.amt:'';$('fDesc').value=i?i.desc:'';$('fDate').value=D.date;$('fCur').innerHTML=copt(D.cur);
+  $('fDel').hidden=$('fDone').hidden=!i;$('fDel').textContent='刪除';$('fDel').dataset.a='';$('fDone').textContent=D.done?'改回未結清':'標記已結清';$('fErr').textContent='';paint();look();$('ed').showModal();if(!i)$('fAmt').focus()}
+$('list').onclick=e=>{const b=e.target.closest('.item');if(b)edit(b.dataset.id)};$('add').onclick=()=>edit();
+$('fPay').onclick=e=>{const b=e.target.closest('.opt');if(b){D.payer=b.dataset.v;paint()}};
+$('fSplit').onclick=e=>{const b=e.target.closest('.opt');if(b){const v=b.dataset.v;D.split=D.split.includes(v)?D.split.filter(x=>x!==v):[...D.split,v];paint()}};
+$('fAmt').oninput=calc;$('fRate').oninput=calc;
+$('fCur').onchange=e=>{D.cur=e.target.value;D.isMan=false;$('fRate').value='';paint();look()};$('fDate').onchange=e=>{D.date=e.target.value;paint();look()};
+$('toMan').onclick=()=>{const one=val({...cur(),man:null,amt:1});D.inv=one!=null?one<.01:false;$('fRate').value=one!=null?sig(D.inv?1/one:one):'';D.keep=null;D.isMan=true;paint();$('fRate').focus()};
+$('toAuto').onclick=()=>{D.isMan=false;paint();look()};
+$('edF').onsubmit=e=>{e.preventDefault();const er=t=>$('fErr').textContent=t,i=cur(),P=ppl().map(p=>p.id);
+  if(!(i.amt>0))return er('請填金額，要大於 0。');if(!D.date)return er('請選花錢日期。');if(!P.includes(D.payer))return er('請選誰付的。');const sp=P.filter(p=>D.split.includes(p));if(!sp.length)return er('至少選一個分攤人。');
+  if(D.cur!==base()&&D.isMan&&!i.man)return er('請填匯率，要大於 0；或按「自動」。');
+  const old=D.id&&B().rows['i:'+D.id],man=!D.isMan||D.cur===base()&&!(old&&old.man&&old.cur===D.cur)?null:D.cur===base()||D.keep&&$('fRate').value===D.keep?old.man:i.man;
+  const v={date:D.date,desc:$('fDesc').value.trim(),amt:i.amt,cur:D.cur,payer:D.payer,split:sp,done:!!D.done,at:D.at||Date.now()};if(man)v.man=man;const f=fxOf(i);if(f)v.fx=f;
+  put('i:'+(D.id||uid()),v);$('ed').close();upd();fillFx()};
+const twice=(el,t,f)=>{if(el.dataset.a){el.dataset.a='';f()}else{const o=el.textContent;el.dataset.a=1;el.textContent=t;setTimeout(()=>{if(el.dataset.a){el.dataset.a='';el.textContent=o}},3500)}};
+$('fDel').onclick=e=>twice(e.target,'再按一次刪除',()=>{put('i:'+D.id,null);$('ed').close();upd()});
+$('fDone').onclick=()=>{const k='i:'+D.id,v=B().rows[k];if(v)put(k,{...v,done:!v.done});$('ed').close();upd()};
+$('markDone').onclick=e=>twice(e.target,'再按一次確認',()=>{open().forEach(i=>{const k='i:'+i.id;put(k,{...B().rows[k],done:true})});e.target.textContent='標記為已結清';upd()});
+
+/* ---- books ---- */
+let isNew=true;
+$('bookSel').onchange=e=>{S.cur=e.target.value;store();$('pErr').textContent='';all();say('ok','已存在這台裝置');kick(0)};
+const bk=n=>{isNew=n;$('bkT').textContent=n?'新帳本':'改名或移除';$('bName').value=n?'':meta().name;$('bKeepL').hidden=!n;$('bDel').hidden=n;$('bDelN').textContent=n?'':B().cloud?'移除只會從這台裝置拿掉，別人還是看得到。先存好邀請連結，之後才能再打開。':'這本帳只存在這台裝置，移除後找不回來。';$('bDel').textContent='從這台裝置移除';$('bDel').dataset.a='';$('bk').showModal();$('bName').focus()};
+$('bookNew').onclick=()=>bk(true);$('bookEdit').onclick=()=>bk(false);
+$('bkF').onsubmit=e=>{e.preventDefault();const n=$('bName').value.trim();if(isNew){const b=mk(n||'帳本 '+(S.books.length+1),$('bKeep').checked?ppl().map(p=>p.name):null,base());S.books.push(b);S.cur=b.id;store();say('ok','已存在這台裝置')}else if(n)put('meta',{...B().rows.meta,name:n});$('bk').close();all()};
+$('bDel').onclick=e=>twice(e.target,'再按一次確認移除',()=>{const id=B().id;S.books=S.books.filter(b=>b.id!==id);if(!S.books.length)S.books=[mk('我的帳本')];S.cur=S.books[0].id;store();$('bk').close();all();say('ok','已存在這台裝置');kick(0)});
+
+/* ---- backup ---- */
+const down=(t,n,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('backup').onclick=()=>{$('buMsg').textContent='';$('imp').value='';$('bu').showModal()};
+$('dl').onclick=()=>{down(JSON.stringify({type:'splitbook2',books:S.books.map(b=>({rows:Object.fromEntries(Object.entries(b.rows).filter(x=>x[1]))}))},null,1),`分帳本備份 ${day()}.json`,'application/json');$('buMsg').textContent='已下載備份。'};
+$('csv').onclick=()=>{const t=base(),q=s=>{s=String(s);if(/^[=+\-@\t\r]/.test(s)&&isNaN(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},r=[['日期','項目','金額','幣別',`1 單位換多少 ${t}`,`折合 ${t}`,'匯率','付款人','分攤人','狀態'],...items().sort((x,y)=>x.date.localeCompare(y.date)).map(i=>{const v=val(i),f=fxOf(i);return [i.date,i.desc,i.amt,i.cur,v==null?'':sig(v/i.amt),v==null?'':+v.toFixed(2),i.cur===t?'':i.man?'自己填':f?f.d+' 自動':'',nm(i.payer),i.split.map(nm).join('、'),i.done?'已結清':'未結清']})];
+  down('\ufeff'+r.map(x=>x.map(q).join(',')).join('\r\n'),meta().name.replace(/[\\/:*?"<>|]/g,' ')+'.csv','text/csv');$('buMsg').textContent='已匯出。'};
+function load(b){const n=mk('匯入的帳本',[]),ids={};if(b.rows){for(const [k,v] of Object.entries(b.rows))if(k[0]==='p'&&v)n.rows['p:'+(ids[k.slice(2)]=uid())]={name:String(v.name||'').slice(0,30),o:+v.o||0};const m=meta(b);n.rows.meta={name:m.name,base:m.base}}
+  else{b.people.forEach((p,k)=>n.rows['p:'+(ids[p.id]=uid())]={name:String(p.name||'').slice(0,30),o:k});n.rows.meta={name:String(b.name||'匯入的帳本'),base:C[b.base]?b.base:'TWD'}}
+  const t=n.rows.meta.base,L=b.rows?items(b):b.items.map((i,k)=>({...i,at:k,man:i.cur!==t&&+i.rate>0?{r:+i.rate,to:t}:null}));
+  for(const i of L){const s=(i.split||[]).map(x=>ids[x]).filter(Boolean);if(!C[i.cur]||!(+i.amt>0)||!ids[i.payer]||!s.length)continue;const v={date:isD(i.date)?i.date:'',desc:String(i.desc||'').slice(0,200),amt:+i.amt,cur:i.cur,payer:ids[i.payer],split:s,done:!!i.done,at:+i.at||0};if(i.man&&+i.man.r>0&&C[i.man.to])v.man={r:+i.man.r,to:i.man.to};if(i.fx&&isD(i.fx.d)&&CS.every(c=>+i.fx[c]>0))v.fx=Object.fromEntries([['d',i.fx.d],...CS.map(c=>[c,+i.fx[c]])]);n.rows['i:'+uid()]=v}
+  if(!ppl(n).length)throw 0;return n}
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=JSON.parse(await f.text()).books.map(load);if(!n.length)throw 0;S.books.push(...n);S.cur=n[0].id;store();all();say('ok','已存在這台裝置');fillFx();$('buMsg').textContent=`已匯入 ${n.length} 本帳。`}catch(x){$('buMsg').textContent='這個檔案讀不了，請選從分帳本下載的備份檔。'}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+store()?say('ok','已存在這台裝置'):say('bad','這個瀏覽器無法儲存');all();join();kick(0);fillFx();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
